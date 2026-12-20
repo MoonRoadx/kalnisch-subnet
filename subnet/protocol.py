@@ -1,10 +1,10 @@
-﻿from typing import List, Dict, Optional
+from typing import List, Dict, Optional
 from pydantic import BaseModel, Field
 
 try:
     import bittensor as bt
-    BaseSynapse = bt.Synapse
-except ImportError:
+    BaseSynapse = getattr(bt, "Synapse", BaseModel)
+except (ImportError, AttributeError):
     BaseSynapse = BaseModel
 
 
