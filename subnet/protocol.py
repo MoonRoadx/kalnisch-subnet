@@ -1,6 +1,12 @@
-﻿import bittensor as bt
-from typing import List, Dict, Optional
+﻿from typing import List, Dict, Optional
 from pydantic import BaseModel, Field
+
+try:
+    import bittensor as bt
+    BaseSynapse = bt.Synapse
+except ImportError:
+    BaseSynapse = BaseModel
+
 
 class ProofMetadata(BaseModel):
     timestamp: int = Field(..., description="Timestamp Unix de la preuve / scan")
@@ -9,7 +15,8 @@ class ProofMetadata(BaseModel):
     nfc_counter: Optional[int] = Field(None, description="Compteur de scans de la puce (anti-clone)")
     source_type: str = Field(..., description="Type de preuve: 'nfc_check' | 'document' | 'media'")
 
-class ProofAuditSynapse(bt.Synapse):
+
+class ProofAuditSynapse(BaseSynapse):
     metadata: ProofMetadata = Field(..., description="Métadonnées d'ancrage de la preuve")
     payload_hash: str = Field(..., description="Hash cryptographique de la preuve (SHA-256)")
     extracted_text_raw: Optional[str] = Field(None, description="Données OCR ou texte brut si disponible")
