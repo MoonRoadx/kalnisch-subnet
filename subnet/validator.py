@@ -7,10 +7,10 @@ from subnet.scoring import compute_miner_score
 
 
 class KalnischValidator:
-    \"\"\"
+    """
     Validateur Kalnisch v1 : génère des tâches réelles et des honeypots synthétiques,
     interroge les mineurs et met à jour les poids (EMA) pour le consensus.
-    \"\"\"
+    """
 
     def __init__(self, miner_ids: List[str], alpha: float = 0.2):
         self.miner_ids = miner_ids
@@ -22,7 +22,6 @@ class KalnischValidator:
         now = int(time.time())
 
         if is_honeypot:
-            # Injection d'un faux dossier (ex: rollback NFC + timestamp inversé)
             synapse = ProofAuditSynapse(
                 metadata=ProofMetadata(
                     timestamp=now - 5000,
@@ -67,10 +66,8 @@ class KalnischValidator:
                 response_time=payload["latency"],
             )
             round_scores[mid] = s
-            # Mise à jour EMA des poids
             self.weights[mid] = (1 - self.alpha) * self.weights[mid] + self.alpha * s
 
-        # Normalisation
         total = sum(self.weights.values()) or 1.0
         self.weights = {k: round(v / total, 4) for k, v in self.weights.items()}
         return round_scores, self.weights
