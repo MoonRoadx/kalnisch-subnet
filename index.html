@@ -1,0 +1,234 @@
+﻿<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kalnisch Subnet — Audit d'intégrité & Consensus</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --panel-2: #192233;
+      --text: #e6edf7;
+      --muted: #93a4bc;
+      --border: #263349;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 24px; }
+    h1 { margin: 0 0 6px; font-size: 1.8rem; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); margin: 0; font-size: 0.96rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--panel);
+    }
+    .badge.ok { border-color: rgba(34,197,94,.45); color: #86efac; }
+    .badge.info { border-color: rgba(56,189,248,.45); color: #7dd3fc; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 1.08rem; }
+    .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+    button.active { border-color: var(--accent); outline: 1px solid var(--accent); }
+    pre {
+      margin: 0;
+      padding: 12px;
+      border-radius: 10px;
+      background: #080c12;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-size: 0.8rem;
+      overflow-x: auto;
+    }
+    .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+    .kpi { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .kpi .l { font-size: 0.75rem; color: var(--muted); }
+    .kpi .v { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+    .ok-txt { color: var(--ok); }
+    .bad-txt { color: var(--bad); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    .bar-wrap { display: flex; align-items: center; gap: 8px; }
+    .bar { height: 8px; border-radius: 999px; background: var(--accent); }
+    .bar.cheat { background: var(--bad); }
+    .ctrl { display: flex; align-items: center; gap: 12px; margin: 10px 0 14px; font-size: 0.88rem; }
+    input[type="range"] { flex: 1; }
+    .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+    a { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+    a:hover { text-decoration: underline; }
+    .note { color: var(--muted); font-size: 0.82rem; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Kalnisch Subnet</h1>
+        <p class="sub">Audit d'intégrité multi-sources (NFC, documents, médias) • Consensus honeypot + EMA</p>
+      </div>
+      <div class="badges">
+        <span class="badge ok">Core Tests: 2/2 OK</span>
+        <span class="badge info">Bittensor v11.3.15 • Testnet Block 8705045</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Simulateur NFC (<code>connectors/nfc_demo.py</code>)</h2>
+        <div class="btns">
+          <button id="btnValid" class="active" type="button">Preset [VALID]</button>
+          <button id="btnSpoofed" type="button">Preset [SPOOFED]</button>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><div class="l">Score</div><div class="v" id="nfcScore">100</div></div>
+          <div class="kpi"><div class="l">Tampered</div><div class="v" id="nfcTampered">false</div></div>
+          <div class="kpi"><div class="l">Anomalies</div><div class="v" id="nfcCount">0</div></div>
+        </div>
+        <pre id="nfcJson"></pre>
+      </section>
+
+      <section class="card">
+        <h2>2. Périmètre & Reproductibilité</h2>
+        <p class="sub">Simulation locale déterministe + compatibilité Bittensor v11 (repli Pydantic dans <code>subnet/protocol.py</code>). Aucune clé privée ni wallet n'est exposé côté client.</p>
+        <div class="links">
+          <a href="https://github.com/MoonRoadx/kalnisch-subnet" target="_blank" rel="noreferrer">GitHub Repo</a>
+          <a href="https://github.com/MoonRoadx/kalnisch-subnet/blob/main/docs/SUBMISSION.md" target="_blank" rel="noreferrer">docs/SUBMISSION.md</a>
+          <a href="https://github.com/MoonRoadx/kalnisch-subnet/blob/main/README.md" target="_blank" rel="noreferrer">README.md</a>
+        </div>
+        <pre style="margin-top:12px;">source .venv/bin/activate
+python -m unittest discover -s tests -v
+python -m benchmarks.simulate_round
+python -m connectors.nfc_demo</pre>
+        <p class="note">Wallet testnet : <code>kalnisch_test</code> / hotkey <code>miner_01</code> (hors dépôt, bloc vérifié <code>8705045</code>).</p>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>3. Consensus Honeypot & EMA (<code>benchmarks/simulate_round.py</code>)</h2>
+      <div class="ctrl">
+        <label for="roundRange">Round :</label>
+        <input id="roundRange" type="range" min="1" max="6" value="6" />
+        <strong id="roundLabel">Round 6 / 6 (honeypot=True)</strong>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Mineur</th>
+            <th>Score round</th>
+            <th>Poids EMA</th>
+            <th>Répartition</th>
+          </tr>
+        </thead>
+        <tbody id="weightsBody"></tbody>
+      </table>
+      <p class="note">Sur 6 rounds (dont 4 honeypots), <code>miner-01</code> et <code>miner-02</code> convergent à <code>0.4778</code> chacun tandis que <code>miner-cheat</code> chute à <code>0.0443</code>.</p>
+    </section>
+  </div>
+
+  <script>
+    const NFC_PRESETS = {
+      valid: {
+        integrity_score: 100,
+        is_tampered: false,
+        detected_anomalies: [],
+        evidence_justification: "Audit completed by miner-demo: 0 anomaly(ies) detected.",
+        miner_signature: "173656a19877a8f6"
+      },
+      spoofed: {
+        integrity_score: 0,
+        is_tampered: true,
+        detected_anomalies: [
+          "nfc_counter_rollback",
+          "chrono_rollback",
+          "metadata_or_text_tampering"
+        ],
+        evidence_justification: "Audit completed by miner-demo: 3 anomaly(ies) detected.",
+        miner_signature: "c4affe305dfe0e56"
+      }
+    };
+
+    const ROUNDS = [
+      { r: 1, hp: false, scores: { "miner-01": 0.658, "miner-02": 0.658, "miner-cheat": 0.6247 }, weights: { "miner-01": 0.3363, "miner-02": 0.3363, "miner-cheat": 0.3275 } },
+      { r: 2, hp: true,  scores: { "miner-01": 0.7332, "miner-02": 0.7332, "miner-cheat": 0.0 },    weights: { "miner-01": 0.4085, "miner-02": 0.4085, "miner-cheat": 0.183 } },
+      { r: 3, hp: false, scores: { "miner-01": 0.658, "miner-02": 0.658, "miner-cheat": 0.6247 }, weights: { "miner-01": 0.373,  "miner-02": 0.373,  "miner-cheat": 0.254 } },
+      { r: 4, hp: true,  scores: { "miner-01": 0.7332, "miner-02": 0.7332, "miner-cheat": 0.0 },    weights: { "miner-01": 0.429,  "miner-02": 0.429,  "miner-cheat": 0.1419 } },
+      { r: 5, hp: true,  scores: { "miner-01": 0.7332, "miner-02": 0.7332, "miner-cheat": 0.0 },    weights: { "miner-01": 0.4604, "miner-02": 0.4604, "miner-cheat": 0.0793 } },
+      { r: 6, hp: true,  scores: { "miner-01": 0.7332, "miner-02": 0.7332, "miner-cheat": 0.0 },    weights: { "miner-01": 0.4778, "miner-02": 0.4778, "miner-cheat": 0.0443 } }
+    ];
+
+    const btnValid = document.getElementById("btnValid");
+    const btnSpoofed = document.getElementById("btnSpoofed");
+
+    function renderNfc(mode) {
+      const data = NFC_PRESETS[mode];
+      btnValid.classList.toggle("active", mode === "valid");
+      btnSpoofed.classList.toggle("active", mode === "spoofed");
+      document.getElementById("nfcScore").textContent = data.integrity_score;
+      const tamEl = document.getElementById("nfcTampered");
+      tamEl.textContent = String(data.is_tampered);
+      tamEl.className = "v " + (data.is_tampered ? "bad-txt" : "ok-txt");
+      document.getElementById("nfcCount").textContent = data.detected_anomalies.length;
+      document.getElementById("nfcJson").textContent = JSON.stringify(data, null, 2);
+    }
+
+    function renderRound(idx) {
+      const d = ROUNDS[idx];
+      document.getElementById("roundLabel").textContent = `Round ${d.r} / 6 (honeypot=${d.hp})`;
+      const tbody = document.getElementById("weightsBody");
+      tbody.innerHTML = "";
+      for (const miner of ["miner-01", "miner-02", "miner-cheat"]) {
+        const w = d.weights[miner];
+        const s = d.scores[miner];
+        const pct = Math.round(w * 1000) / 10;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><code>${miner}</code></td>
+          <td>${s.toFixed(4)}</td>
+          <td>${w.toFixed(4)}</td>
+          <td><div class="bar-wrap"><div class="bar ${miner === "miner-cheat" ? "cheat" : ""}" style="width:${Math.max(4, pct * 2)}px"></div><span>${pct}%</span></div></td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    btnValid.addEventListener("click", () => renderNfc("valid"));
+    btnSpoofed.addEventListener("click", () => renderNfc("spoofed"));
+    const range = document.getElementById("roundRange");
+    range.addEventListener("input", (e) => renderRound(Number(e.target.value) - 1));
+
+    renderNfc("valid");
+    renderRound(5);
+  </script>
+</body>
+</html>
