@@ -95,14 +95,54 @@ a { color: var(--accent); text-decoration: none; font-weight: 600; margin-right:
     <button class="btn" id="btnFlow" type="button">Pause flux</button>
   </div>
 
-  
-      <div style="margin:12px 0 14px;text-align:center;">
-        <a href="./assets/architecture.png" target="_blank" rel="noreferrer" title="Ouvrir le schéma en plein écran">
-          <img src="./assets/architecture.png" alt="Kalnisch Subnet Architecture"
-               style="width:100%;max-height:540px;object-fit:contain;border-radius:12px;border:1px solid #24364f;background:#070c14;" />
-        </a>
-      </div>
-<div class="inspector" id="inspector">
+  <div class="pipeline-grid" id="pipelineGrid">
+    <div class="col-box">
+      <div class="col-title">Request Payload<br/>(Client / Oracle)</div>
+      <div class="node active" data-key="nfc"><div class="node-top"><span>NFC Tag Data</span></div><ul><li>Tag ID</li><li>Hash</li><li>Scan count</li></ul></div>
+      <div class="node" data-key="doc"><div class="node-top"><span>Document / Invoice</span></div><ul><li>OCR payload</li><li>Metadata</li></ul></div>
+      <div class="node" data-key="media"><div class="node-top"><span>Photo / Media</span></div><ul><li>GPS</li><li>Timestamp</li><li>JPEG payload</li></ul></div>
+    </div>
+
+    <div class="flow-track">
+      <div class="flow-label">Task Broadcast</div>
+      <svg class="flow-svg" viewBox="0 0 130 34"><line class="wire-bg" x1="4" y1="17" x2="112" y2="17"/><line class="wire-dash" x1="4" y1="17" x2="112" y2="17"/><polygon class="wire-head" points="110,10 126,17 110,24"/></svg>
+      <div class="flow-label">JSON via Metagraph</div>
+    </div>
+
+    <div class="col-box">
+      <div class="col-title">Distributed Miners<br/>(Decentralized Compute)</div>
+      <div class="node" data-key="miner01"><div class="node-top"><span>Miner 01</span><span class="pill">Pipeline</span></div><div class="mini-steps"><div class="mini-step">OCR</div><div class="mini-step">Forensics</div><div class="mini-step">Consistency</div></div></div>
+      <div class="node" data-key="miner02"><div class="node-top"><span>Miner 02</span><span class="pill">Pipeline</span></div><div class="mini-steps"><div class="mini-step">OCR</div><div class="mini-step">Forensics</div><div class="mini-step">Consistency</div></div></div>
+      <div class="node" data-key="minerN"><div class="node-top"><span>Miner N...</span><span class="pill">Pipeline</span></div><div class="mini-steps"><div class="mini-step">OCR</div><div class="mini-step">Forensics</div><div class="mini-step">Consistency</div></div></div>
+    </div>
+
+    <div class="flow-track amber-flow">
+      <div class="flow-label">Miner Verdicts</div>
+      <svg class="flow-svg" viewBox="0 0 130 34"><line class="wire-bg" x1="4" y1="17" x2="112" y2="17"/><line class="wire-dash" x1="4" y1="17" x2="112" y2="17"/><polygon class="wire-head" points="110,10 126,17 110,24"/></svg>
+      <div class="flow-label">Risk Score 0-100</div>
+    </div>
+
+    <div class="col-box">
+      <div class="col-title">Validators &amp; Arbitration</div>
+      <div class="node" data-key="valnode"><div class="node-top"><span>Validator Nodes</span></div><ul><li>Weight Scoring</li></ul></div>
+      <div class="node amber" data-key="honeypot"><div class="node-top"><span>Honeypot Engine</span></div><ul><li>Synthetic Tampered Tasks</li></ul></div>
+      <div class="node" data-key="consensus"><div class="node-top"><span>Consensus Engine</span></div><ul><li>Weighted median + EMA</li></ul></div>
+      <div class="node" data-key="anticollusion"><div class="node-top"><span>Anti-Collusion</span></div><ul><li>Trust history gating</li></ul></div>
+    </div>
+
+    <div class="flow-track">
+      <div class="flow-label">Ground Truth</div>
+      <svg class="flow-svg" viewBox="0 0 130 34"><line class="wire-bg" x1="4" y1="17" x2="112" y2="17"/><line class="wire-dash" x1="4" y1="17" x2="112" y2="17"/><polygon class="wire-head" points="110,10 126,17 110,24"/></svg>
+      <div class="flow-label">vs Miner Verdicts</div>
+    </div>
+
+    <div class="col-box">
+      <div class="col-title">Bittensor Blockchain<br/>&amp; Metagraph</div>
+      <div class="node" data-key="metagraph"><div class="node-top"><span>Metagraph State</span></div><ul><li>Weights (W)</li><li>Subtensor Update</li><li>Verdict (94/100)</li></ul></div>
+    </div>
+  </div>
+
+  <div class="inspector" id="inspector">
     <div><strong>NFC Tag Data</strong> — Vérifie l'UID, le hash et le compteur anti-clone via <code>connectors/nfc_demo.py</code>.</div>
     <div>
       <a href="https://github.com/MoonRoadx/kalnisch-subnet" target="_blank" rel="noreferrer">GitHub</a>
