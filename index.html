@@ -169,9 +169,9 @@ a { color: var(--accent); text-decoration: none; font-weight: 600; margin-right:
       <table>
         <thead><tr><th>Mineur</th><th>Score</th><th>Poids EMA</th><th>Part</th></tr></thead>
         <tbody>
-          <tr><td><code>miner-01</code></td><td>0.7332</td><td>0.4347</td><td><span class="bar" style="width:95px"></span>43.5%</td></tr>
-          <tr><td><code>miner-02</code></td><td>0.7332</td><td>0.4347</td><td><span class="bar" style="width:95px"></span>43.5%</td></tr>
-          <tr><td><code>miner-cheat</code></td><td style="color:var(--bad)">0.0000</td><td style="color:var(--bad)">0.1307</td><td><span class="bar cheat" style="width:9px"></span>13.1%</td></tr>
+          <tr><td><code>miner-01</code></td><td>0.7332</td><td>0.4462</td><td><span class="bar" style="width:95px"></span>44.6%</td></tr>
+          <tr><td><code>miner-02</code></td><td>0.7332</td><td>0.4462</td><td><span class="bar" style="width:95px"></span>44.6%</td></tr>
+          <tr><td><code>miner-cheat</code></td><td style="color:var(--bad)">0.0000</td><td style="color:var(--bad)">0.1076</td><td><span class="bar cheat" style="width:9px"></span>10.8%</td></tr>
         </tbody>
       </table>
     </div>
@@ -197,7 +197,7 @@ const INFO = {
   valnode: "Orchestre les tâches, collecte les verdicts et calcule les poids.",
   honeypot: "Injecte des preuves falsifiées pour mettre à jour honeypot_trust.",
   consensus: "Médiane pondérée par confiance et lissage EMA (subnet/validator.py).",
-  anticollusion: "Pénalise les mineurs tricheurs (miner-cheat à 0.1307).",
+  anticollusion: "Pénalise les mineurs tricheurs (miner-cheat à 0.1076).",
   metagraph: "Publication des poids sur testnet Bittensor v11.3.15 (bloc 8705045)."
 };
 document.querySelectorAll(".node").forEach(el => {

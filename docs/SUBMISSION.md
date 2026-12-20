@@ -19,7 +19,7 @@ python -m connectors.nfc_demo
 ```
 
 - **Tests unitaires** : `2/2 OK` (`test_miner_valid_and_spoofed_nfc`, `test_validator_honeypot_trust_and_weighted_median`).
-- **Simulation locale** : sur 6 rounds (dont 4 honeypots), `miner-01` et `miner-02` montent à `0.4778` chacun tandis que `miner-cheat` descend à `0.0443`.
+- **Simulation locale** : sur 6 rounds (dont 4 honeypots), `miner-01` et `miner-02` montent à `0.4462` chacun tandis que `miner-cheat` descend à `0.1076`.
 - **Démo NFC** : `[VALID]` -> score `100`, `is_tampered: false` ; `[SPOOFED]` -> score `0`, `is_tampered: true`, 3 anomalies détectées.
 
 ## 4. État Testnet Bittensor
