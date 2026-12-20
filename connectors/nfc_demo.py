@@ -9,58 +9,53 @@ def _sha256(data: dict) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
-def _build_metadata(source_type: str, asset_id: str, counter: int, cmac_valid: bool) -> ProofMetadata:
-    fields = getattr(ProofMetadata, "model_fields", {})
-    kwargs = {}
-    for name in fields:
-        if name in ("source_type", "source", "proof_type"):
-            kwargs[name] = source_type
-        elif name in ("asset_id", "tag_uid", "entity_id", "serial"):
-            kwargs[name] = asset_id
-        elif name in ("counter", "nfc_counter", "seq"):
-            kwargs[name] = counter
-        elif name in ("cmac_valid", "signature_valid", "is_signed"):
-            kwargs[name] = cmac_valid
-    try:
-        return ProofMetadata(**kwargs)
-    except Exception:
-        return ProofMetadata.model_construct(**kwargs)
-
-
 def run_demo() -> None:
     miner = KalnischMiner(miner_id="miner-demo")
 
-    valid_payload = {"tag_uid": "04A1B2C3D4E5F6", "counter": 42, "cmac_valid": True, "replay": False}
-    spoofed_payload = {"tag_uid": "04A1B2C3D4E5F6", "counter": 42, "cmac_valid": False, "replay": True}
+    valid_payload = {"tag_uid": "04A1B2C3D4E5F6", "nfc_counter": 42, "cmac_valid": True}
+    spoofed_payload = {"tag_uid": "04A1B2C3D4E5F6", "nfc_counter": 42, "cmac_valid": False, "flag": "tampered"}
 
     cases = [
         (
             "VALID",
             ProofAuditSynapse(
-                metadata=_build_metadata("nfc", "04A1B2C3D4E5F6", 42, True),
+                metadata=ProofMetadata(
+                    timestamp=1760000100,
+                    asset_id="ASSET-001",
+                    source_type="nfc_check",
+                    nfc_tag_uid="04A1B2C3D4E5F6",
+                    nfc_counter=42,
+                ),
                 payload_hash=_sha256(valid_payload),
                 extracted_text_raw=json.dumps(valid_payload),
-                history_context=[{"counter": 41, "payload_hash": _sha256({"counter": 41})}],
+                history_context=[{"timestamp": 1760000000, "nfc_counter": 41}],
             ),
         ),
         (
             "SPOOFED",
             ProofAuditSynapse(
-                metadata=_build_metadata("nfc", "04A1B2C3D4E5F6", 42, False),
-                payload_hash="0" * 64,
-                extracted_text_raw=json.dumps(spoofed_payload),
-                history_context=[{"counter": 42, "payload_hash": _sha256(valid_payload)}],
+                metadata=ProofMetadata(
+                    timestamp=1760000050,
+                    asset_id="ASSET-001",
+                    source_type="nfc_check",
+                    nfc_tag_uid="04A1B2C3D4E5F6",
+                    nfc_counter=42,
+                ),
+                payload_hash=_sha256(spoofed_payload),
+                extracted_text_raw="replay_detected / tampered cmac payload",
+                history_context=[{"timestamp": 1760000100, "nfc_counter": 42}],
             ),
         ),
     ]
 
     for label, synapse in cases:
-        res = miner.analyze(synapse) or synapse
+        res = miner.analyze(synapse)
         summary = {
-            "integrity_score": getattr(res, "integrity_score", None),
-            "is_tampered": getattr(res, "is_tampered", None),
-            "detected_anomalies": getattr(res, "detected_anomalies", None),
-            "evidence_justification": getattr(res, "evidence_justification", None),
+            "integrity_score": res.integrity_score,
+            "is_tampered": res.is_tampered,
+            "detected_anomalies": res.detected_anomalies,
+            "evidence_justification": res.evidence_justification,
+            "miner_signature": res.miner_signature,
         }
         print(f"[{label}] {json.dumps(summary, ensure_ascii=False)}")
 
