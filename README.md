@@ -21,4 +21,4 @@ Commande : python -m benchmarks.simulate_round
 | 5 | Non | 0.658 (0.3831) | 0.658 (0.3831) | 0.6247 (0.2339) |
 | 6 | Oui | 0.7332 (0.4347) | 0.7332 (0.4347) | 0.0 (0.1307) |
 
-*Limite v1 : la médiane des rounds sans honeypot n'est pas encore pondérée par le taux de réussite aux pièges (à corriger avant déploiement ouvert).*
+Consensus médian désormais pondéré par `honeypot_trust` dans `subnet/validator.py` ; prochaine étape : branchement testnet Bittensor et tests multi-mineurs.
