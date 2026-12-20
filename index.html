@@ -95,54 +95,181 @@ a { color: var(--accent); text-decoration: none; font-weight: 600; margin-right:
     <button class="btn" id="btnFlow" type="button">Pause flux</button>
   </div>
 
-  <div class="pipeline-grid" id="pipelineGrid">
-    <div class="col-box">
-      <div class="col-title">Request Payload<br/>(Client / Oracle)</div>
-      <div class="node active" data-key="nfc"><div class="node-top"><span>NFC Tag Data</span></div><ul><li>Tag ID</li><li>Hash</li><li>Scan count</li></ul></div>
-      <div class="node" data-key="doc"><div class="node-top"><span>Document / Invoice</span></div><ul><li>OCR payload</li><li>Metadata</li></ul></div>
-      <div class="node" data-key="media"><div class="node-top"><span>Photo / Media</span></div><ul><li>GPS</li><li>Timestamp</li><li>JPEG payload</li></ul></div>
-    </div>
+  
+      <div class="diagram-toolbar" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;">
+          <button class="btn active" id="viewInteractiveBtn" type="button">Schéma interactif</button>
+          <button class="btn" id="viewPngBtn" type="button">Schéma PNG (HD)</button>
+        </div>
+        <button class="btn" id="btnFlow" type="button">Pause flux</button>
+      </div>
 
-    <div class="flow-track">
-      <div class="flow-label">Task Broadcast</div>
-      <svg class="flow-svg" viewBox="0 0 130 34"><line class="wire-bg" x1="4" y1="17" x2="112" y2="17"/><line class="wire-dash" x1="4" y1="17" x2="112" y2="17"/><polygon class="wire-head" points="110,10 126,17 110,24"/></svg>
-      <div class="flow-label">JSON via Metagraph</div>
-    </div>
+      <div id="interactiveDiagram">
+        <svg id="kalnischSvg" viewBox="0 0 1280 500" width="100%" role="img" aria-label="Kalnisch Subnet Architecture Diagram"
+             style="display:block;background:#08101c;border:1px solid #24364f;border-radius:12px;">
+          <defs>
+            <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 1 L10 5 L0 9 z" fill="#38bdf8"/>
+            </marker>
+            <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 1 L10 5 L0 9 z" fill="#f59e0b"/>
+            </marker>
+            <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 1 L10 5 L0 9 z" fill="#22c55e"/>
+            </marker>
+            <style>
+              .svg-wire { fill:none; stroke:rgba(56,189,248,0.45); stroke-width:2; }
+              .svg-wire-amber { fill:none; stroke:rgba(245,158,11,0.55); stroke-width:2; }
+              .svg-pulse { fill:none; stroke:#38bdf8; stroke-width:2.4; stroke-dasharray:8 12; animation:svgDash 1.2s linear infinite; }
+              .svg-pulse-amber { fill:none; stroke:#f59e0b; stroke-width:2.4; stroke-dasharray:8 12; animation:svgDash 1.2s linear infinite; }
+              .paused .svg-pulse, .paused .svg-pulse-amber { animation-play-state:paused; }
+              .svg-card { fill:#0e1828; stroke:#2b4463; stroke-width:1.5; cursor:pointer; }
+              .svg-card-amber { fill:#2a1d0b; stroke:#f59e0b; stroke-width:1.8; cursor:pointer; }
+              .svg-title { fill:#e6eef8; font-size:13px; font-weight:700; pointer-events:none; }
+              .svg-sub { fill:#94a3b8; font-size:11px; pointer-events:none; }
+              .svg-col { fill:#93c5fd; font-size:11px; font-weight:700; letter-spacing:0.06em; }
+              @keyframes svgDash { to { stroke-dashoffset:-40; } }
+            </style>
+          </defs>
 
-    <div class="col-box">
-      <div class="col-title">Distributed Miners<br/>(Decentralized Compute)</div>
-      <div class="node" data-key="miner01"><div class="node-top"><span>Miner 01</span><span class="pill">Pipeline</span></div><div class="mini-steps"><div class="mini-step">OCR</div><div class="mini-step">Forensics</div><div class="mini-step">Consistency</div></div></div>
-      <div class="node" data-key="miner02"><div class="node-top"><span>Miner 02</span><span class="pill">Pipeline</span></div><div class="mini-steps"><div class="mini-step">OCR</div><div class="mini-step">Forensics</div><div class="mini-step">Consistency</div></div></div>
-      <div class="node" data-key="minerN"><div class="node-top"><span>Miner N...</span><span class="pill">Pipeline</span></div><div class="mini-steps"><div class="mini-step">OCR</div><div class="mini-step">Forensics</div><div class="mini-step">Consistency</div></div></div>
-    </div>
+          <!-- En-têtes colonnes -->
+          <text x="120" y="34" text-anchor="middle" class="svg-col">REQUEST PAYLOAD</text>
+          <text x="530" y="34" text-anchor="middle" class="svg-col">DISTRIBUTED MINERS</text>
+          <text x="895" y="34" text-anchor="middle" class="svg-col">VALIDATORS &amp; ARBITRATION</text>
+          <text x="1165" y="34" text-anchor="middle" class="svg-col">BLOCKCHAIN &amp; METAGRAPH</text>
 
-    <div class="flow-track amber-flow">
-      <div class="flow-label">Miner Verdicts</div>
-      <svg class="flow-svg" viewBox="0 0 130 34"><line class="wire-bg" x1="4" y1="17" x2="112" y2="17"/><line class="wire-dash" x1="4" y1="17" x2="112" y2="17"/><polygon class="wire-head" points="110,10 126,17 110,24"/></svg>
-      <div class="flow-label">Risk Score 0-100</div>
-    </div>
+          <!-- Colonne 1 : Sources -->
+          <g class="node" data-key="nfc">
+            <rect x="24" y="62" width="192" height="112" rx="10" class="svg-card"/>
+            <text x="38" y="86" class="svg-title">NFC Tag Data</text>
+            <text x="38" y="108" class="svg-sub">• Tag ID</text>
+            <text x="38" y="126" class="svg-sub">• Hash</text>
+            <text x="38" y="144" class="svg-sub">• Scan count</text>
+          </g>
+          <g class="node" data-key="doc">
+            <rect x="24" y="194" width="192" height="104" rx="10" class="svg-card"/>
+            <text x="38" y="218" class="svg-title">Document / Invoice</text>
+            <text x="38" y="240" class="svg-sub">• OCR payload</text>
+            <text x="38" y="258" class="svg-sub">• Metadata</text>
+          </g>
+          <g class="node" data-key="media">
+            <rect x="24" y="318" width="192" height="122" rx="10" class="svg-card"/>
+            <text x="38" y="342" class="svg-title">Photo / Media</text>
+            <text x="38" y="364" class="svg-sub">• GPS</text>
+            <text x="38" y="382" class="svg-sub">• Timestamp</text>
+            <text x="38" y="400" class="svg-sub">• JPEG payload</text>
+          </g>
 
-    <div class="col-box">
-      <div class="col-title">Validators &amp; Arbitration</div>
-      <div class="node" data-key="valnode"><div class="node-top"><span>Validator Nodes</span></div><ul><li>Weight Scoring</li></ul></div>
-      <div class="node amber" data-key="honeypot"><div class="node-top"><span>Honeypot Engine</span></div><ul><li>Synthetic Tampered Tasks</li></ul></div>
-      <div class="node" data-key="consensus"><div class="node-top"><span>Consensus Engine</span></div><ul><li>Weighted median + EMA</li></ul></div>
-      <div class="node" data-key="anticollusion"><div class="node-top"><span>Anti-Collusion</span></div><ul><li>Trust history gating</li></ul></div>
-    </div>
+          <!-- Accolade / bus Col 1 -> Col 2 -->
+          <path d="M216 118 L256 118 L256 379 L216 379" class="svg-wire"/>
+          <path d="M216 246 L256 246" class="svg-wire"/>
+          <path d="M256 246 L355 246" class="svg-wire" marker-end="url(#arrBlue)"/>
+          <path d="M256 246 L355 246" class="svg-pulse"/>
+          <text x="306" y="226" text-anchor="middle" class="svg-sub">Task Broadcast</text>
+          <text x="306" y="270" text-anchor="middle" class="svg-sub">JSON via Metagraph</text>
 
-    <div class="flow-track">
-      <div class="flow-label">Ground Truth</div>
-      <svg class="flow-svg" viewBox="0 0 130 34"><line class="wire-bg" x1="4" y1="17" x2="112" y2="17"/><line class="wire-dash" x1="4" y1="17" x2="112" y2="17"/><polygon class="wire-head" points="110,10 126,17 110,24"/></svg>
-      <div class="flow-label">vs Miner Verdicts</div>
-    </div>
+          <!-- Colonne 2 : Miners -->
+          <g class="node" data-key="miner01">
+            <rect x="365" y="62" width="330" height="112" rx="10" class="svg-card"/>
+            <text x="381" y="86" class="svg-title">Miner 01  [Pipeline]</text>
+            <rect x="381" y="104" width="92" height="48" rx="7" fill="#091220" stroke="#22354d"/>
+            <text x="427" y="132" text-anchor="middle" class="svg-sub">OCR</text>
+            <path d="M473 128 L489 128" class="svg-wire" marker-end="url(#arrBlue)"/>
+            <rect x="492" y="104" width="92" height="48" rx="7" fill="#091220" stroke="#22354d"/>
+            <text x="538" y="132" text-anchor="middle" class="svg-sub">Forensics</text>
+            <path d="M584 128 L600 128" class="svg-wire" marker-end="url(#arrBlue)"/>
+            <rect x="603" y="104" width="78" height="48" rx="7" fill="#091220" stroke="#22354d"/>
+            <text x="642" y="132" text-anchor="middle" class="svg-sub">Consistency</text>
+          </g>
+          <g class="node" data-key="miner02">
+            <rect x="365" y="194" width="330" height="112" rx="10" class="svg-card"/>
+            <text x="381" y="218" class="svg-title">Miner 02  [Pipeline]</text>
+            <rect x="381" y="236" width="92" height="48" rx="7" fill="#091220" stroke="#22354d"/>
+            <text x="427" y="264" text-anchor="middle" class="svg-sub">OCR</text>
+            <path d="M473 260 L489 260" class="svg-wire" marker-end="url(#arrBlue)"/>
+            <rect x="492" y="236" width="92" height="48" rx="7" fill="#091220" stroke="#22354d"/>
+            <text x="538" y="264" text-anchor="middle" class="svg-sub">Forensics</text>
+            <path d="M584 260 L600 260" class="svg-wire" marker-end="url(#arrBlue)"/>
+            <rect x="603" y="236" width="78" height="48" rx="7" fill="#091220" stroke="#22354d"/>
+            <text x="642" y="264" text-anchor="middle" class="svg-sub">Consistency</text>
+          </g>
+          <g class="node" data-key="minerN">
+            <rect x="365" y="326" width="330" height="114" rx="10" class="svg-card"/>
+            <text x="381" y="350" class="svg-title">Miner N...  [Pipeline]</text>
+            <rect x="381" y="368" width="92" height="48" rx="7" fill="#091220" stroke="#22354d"/>
+            <text x="427" y="396" text-anchor="middle" class="svg-sub">OCR</text>
+            <path d="M473 392 L489 392" class="svg-wire" marker-end="url(#arrBlue)"/>
+            <rect x="492" y="368" width="92" height="48" rx="7" fill="#091220" stroke="#22354d"/>
+            <text x="538" y="396" text-anchor="middle" class="svg-sub">Forensics</text>
+            <path d="M584 392 L600 392" class="svg-wire" marker-end="url(#arrBlue)"/>
+            <rect x="603" y="368" width="78" height="48" rx="7" fill="#091220" stroke="#22354d"/>
+            <text x="642" y="396" text-anchor="middle" class="svg-sub">Consistency</text>
+          </g>
 
-    <div class="col-box">
-      <div class="col-title">Bittensor Blockchain<br/>&amp; Metagraph</div>
-      <div class="node" data-key="metagraph"><div class="node-top"><span>Metagraph State</span></div><ul><li>Weights (W)</li><li>Subtensor Update</li><li>Verdict (94/100)</li></ul></div>
-    </div>
-  </div>
+          <!-- Accolade / bus Col 2 -> Col 3 -->
+          <path d="M695 118 L735 118 L735 383 L695 383" class="svg-wire-amber"/>
+          <path d="M695 250 L735 250" class="svg-wire-amber"/>
+          <path d="M735 250 L785 250" class="svg-wire-amber" marker-end="url(#arrAmber)"/>
+          <path d="M735 250 L785 250" class="svg-pulse-amber"/>
+          <text x="762" y="218" text-anchor="middle" class="svg-sub">Verdicts</text>
+          <text x="762" y="276" text-anchor="middle" class="svg-sub">0-100</text>
 
-  <div class="inspector" id="inspector">
+          <!-- Colonne 3 : Validators & Arbitration -->
+          <g class="node" data-key="valnode">
+            <rect x="792" y="62" width="206" height="72" rx="10" class="svg-card"/>
+            <text x="806" y="88" class="svg-title">Validator Nodes</text>
+            <text x="806" y="110" class="svg-sub">Weight Scoring &amp; Consensus</text>
+          </g>
+          <g class="node amber" data-key="honeypot">
+            <rect x="792" y="150" width="206" height="86" rx="10" class="svg-card-amber"/>
+            <text x="806" y="176" class="svg-title">Honeypot Engine</text>
+            <text x="806" y="198" class="svg-sub">Synthetic Tampered Tasks</text>
+            <text x="806" y="216" class="svg-sub">honeypot_trust gating</text>
+          </g>
+          <g class="node" data-key="consensus">
+            <rect x="792" y="252" width="206" height="82" rx="10" class="svg-card"/>
+            <text x="806" y="278" class="svg-title">Consensus Engine</text>
+            <text x="806" y="300" class="svg-sub">Weighted median + EMA</text>
+          </g>
+          <g class="node" data-key="anticollusion">
+            <rect x="792" y="350" width="206" height="90" rx="10" class="svg-card"/>
+            <text x="806" y="376" class="svg-title">Anti-Collusion</text>
+            <text x="806" y="398" class="svg-sub">Trust history &amp; latency</text>
+          </g>
+
+          <!-- Liaisons internes Col 3 -->
+          <path d="M895 134 L895 148" class="svg-wire-amber" marker-end="url(#arrAmber)"/>
+          <path d="M895 236 L895 250" class="svg-wire-amber" marker-end="url(#arrAmber)"/>
+          <path d="M895 334 L895 348" class="svg-wire" marker-end="url(#arrBlue)"/>
+
+          <!-- Col 3 -> Col 4 -->
+          <path d="M998 293 L1060 293" class="svg-wire" marker-end="url(#arrGreen)"/>
+          <path d="M998 293 L1060 293" class="svg-pulse"/>
+          <text x="1030" y="274" text-anchor="middle" class="svg-sub">Weights</text>
+
+          <!-- Retour Ground Truth Col 4 -> Col 3 -->
+          <path d="M1066 195 L1028 195 L1028 195 L1002 195" class="svg-wire-amber" marker-end="url(#arrAmber)"/>
+          <text x="1033" y="178" text-anchor="middle" class="svg-sub">Truth</text>
+
+          <!-- Colonne 4 : Blockchain & Metagraph -->
+          <g class="node" data-key="metagraph">
+            <rect x="1068" y="130" width="192" height="250" rx="10" class="svg-card"/>
+            <text x="1082" y="160" class="svg-title">Metagraph State</text>
+            <text x="1082" y="192" class="svg-sub">• Consensus Weights (W)</text>
+            <text x="1082" y="218" class="svg-sub">• Subtensor Update</text>
+            <text x="1082" y="244" class="svg-sub">• EMA Round 6:</text>
+            <text x="1092" y="266" class="svg-sub">0.4462 / 0.4462 / 0.1076</text>
+            <text x="1082" y="302" class="svg-sub">• Testnet Block 8705045</text>
+          </g>
+        </svg>
+      </div>
+
+      <div id="pngDiagram" style="display:none;text-align:center;">
+        <img src="./assets/architecture.png" alt="Kalnisch Architecture PNG"
+             style="width:100%;max-height:520px;object-fit:contain;border-radius:12px;border:1px solid #24364f;background:#08101c;" />
+      </div>
+
+<div class="inspector" id="inspector">
     <div><strong>NFC Tag Data</strong> — Vérifie l'UID, le hash et le compteur anti-clone via <code>connectors/nfc_demo.py</code>.</div>
     <div>
       <a href="https://github.com/MoonRoadx/kalnisch-subnet" target="_blank" rel="noreferrer">GitHub</a>
@@ -207,7 +334,7 @@ document.querySelectorAll(".node").forEach(el => {
     document.getElementById("inspector").firstElementChild.innerHTML = `<strong>${title}</strong> — ${INFO[el.dataset.key] || ""}`;
   });
 });
-const grid = document.getElementById("pipelineGrid");
+const grid = document.getElementById("kalnischSvg") || document.getElementById("pipelineGrid");
 const btnFlow = document.getElementById("btnFlow");
 btnFlow.addEventListener("click", () => {
   const p = grid.classList.toggle("paused");
